@@ -1,0 +1,21 @@
+{
+  "name": "dsh-composer-tweaks",
+  "version": "0.1.0",
+  "description": "会话输入框精简：模型切换只显示 DeepSeek 鲸鱼图标 + L/H/M 推理强度（点击仍打开原下拉）；隐藏权限下拉（默认完全权限）。纯客户端 DOM/CSS 装饰。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  }
+}
