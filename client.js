@@ -8,24 +8,33 @@ window.__ModuleLoader__.load({
     var CSS = [
       '/* hide composer permission dropdown (always full access) */',
       '[data-composer-card] [data-slot="conversation.input.permission"]{display:none !important}',
-      '/* compact model trigger: whale icon + L/H/M effort only; original children hidden, menu behavior untouched */',
+      '/* compact model trigger: whale icon whose color fill shows reasoning effort 1/3-3/3; original children hidden, menu behavior untouched */',
       '[data-composer-card] [data-slot="conversation.input.model"] button[data-dsh-composer-model]{gap:4px !important;padding-left:7px !important;padding-right:7px !important;min-width:0 !important}',
       '[data-composer-card] [data-slot="conversation.input.model"] button[data-dsh-composer-model] > :not(.dsh-cmt-model){display:none !important}',
-      '.dsh-cmt-model{display:inline-flex;align-items:center;justify-content:center;gap:3px;line-height:1;color:var(--dsw-alias-label-secondary,#5b6067);pointer-events:none;white-space:nowrap}',
-      '.dsh-cmt-whale{display:block;width:22px;height:16px;flex:none;color:#4d6bfe}',
-      '.dsh-cmt-effort{display:inline-block;font-size:12px;font-weight:700;line-height:1;min-width:9px;text-align:center;letter-spacing:0;color:var(--dsw-alias-label-primary,#12141a)}',
-      '.dsh-cmt-effort:empty{display:none}',
+      '.dsh-cmt-model{display:inline-flex;align-items:center;justify-content:center;line-height:1;pointer-events:none;white-space:nowrap}',
+      '.dsh-cmt-whale-wrap{position:relative;display:inline-block;width:22px;height:16px;flex:none}',
+      '.dsh-cmt-whale-wrap > .dsh-cmt-whale{position:absolute;left:0;top:0;display:block;width:22px;height:16px;color:var(--dsw-alias-label-tertiary,#adb2b8)}',
+      '.dsh-cmt-whale-fill{position:absolute;left:0;top:0;width:22px;height:16px;overflow:hidden;color:#4d6bfe;clip-path:inset(100% 0 0 0);transition:clip-path .18s ease}',
+      '.dsh-cmt-whale-fill > .dsh-cmt-whale{display:block;width:22px;height:16px;color:#4d6bfe}',
     ].join('\n')
     var observer = null
     var raf = 0
-    function effortLetter(raw) {
+    // 推理等级 → 进度档位（1/3、2/3、3/3）。当前 DSH 为 Low / High / Max 三档：
+    // Low→1/3，High→2/3，Max→3/3；从下往上填充（液位/电量式），未填部分显示灰色，不再显示 L/H/M 字母。
+    // 其他模型若出现不同的等级名，按最接近的档位归一（图标兼容性后续再补）。
+    function effortLevel(raw) {
       var s = String(raw || '').trim().toLowerCase()
-      if (!s) return ''
-      if (s === 'low' || s === 'l') return 'L'
-      if (s === 'medium' || s === 'med' || s === 'm') return 'M'
-      if (s === 'high' || s === 'h') return 'H'
-      if (s === 'max' || s === 'maximum' || s === 'xhigh' || s === 'x') return 'M'
-      return s.charAt(0).toUpperCase()
+      if (!s) return 0
+      if (s === 'low' || s === 'l' || s === 'minimal' || s === 'min' || s === 'light') return 1
+      if (s === 'medium' || s === 'med' || s === 'm' || s === 'normal' || s === 'default') return 2
+      if (s === 'high' || s === 'h') return 2
+      if (s === 'max' || s === 'maximum' || s === 'xhigh' || s === 'x' || s === 'highest' || s === 'ultra') return 3
+      return 0
+    }
+    function progressPct(level) {
+      if (level <= 0) return 0
+      if (level >= 3) return 100
+      return Math.round((level / 3) * 10000) / 100
     }
     function decorateButton(btn) {
       var effortEl = null
@@ -45,8 +54,8 @@ window.__ModuleLoader__.load({
         }
       }
       var raw = effortEl ? (effortEl.textContent || '').trim() : ''
-      var letter = effortLetter(raw)
-      var flag = letter ? 'effort' : 'plain'
+      var level = effortLevel(raw)
+      var flag = level ? 'effort' : 'plain'
       if (btn.getAttribute('data-dsh-composer-model') !== flag) btn.setAttribute('data-dsh-composer-model', flag)
       var badges = btn.querySelectorAll(':scope > .dsh-cmt-model')
       var badge = badges[0] || null
@@ -56,12 +65,21 @@ window.__ModuleLoader__.load({
         badge.className = 'dsh-cmt-model'
         badge.setAttribute('data-dsh-cmt-model', '')
         badge.setAttribute('aria-hidden', 'true')
-        badge.innerHTML = WHALE_SVG + '<span class="dsh-cmt-effort"></span>'
+        badge.innerHTML = '<span class="dsh-cmt-whale-wrap">' + WHALE_SVG + '<span class="dsh-cmt-whale-fill">' + WHALE_SVG + '</span></span>'
         btn.appendChild(badge)
       }
-      var letterEl = badge.querySelector('.dsh-cmt-effort')
-      if (letterEl && letterEl.textContent !== letter) letterEl.textContent = letter
-      var tip = letter ? ('推理强度：' + raw + '（' + letter + '）· 点击切换模型/等级') : '点击选择模型'
+      var wrap = badge.querySelector('.dsh-cmt-whale-wrap')
+      var fillEl = badge.querySelector('.dsh-cmt-whale-fill')
+      var pct = progressPct(level)
+      if (fillEl) {
+        var clip = 'inset(' + (100 - pct) + '% 0 0 0)'
+        if (fillEl.style.clipPath !== clip) fillEl.style.clipPath = clip
+      }
+      if (wrap) {
+        if (wrap.getAttribute('data-level') !== String(level)) wrap.setAttribute('data-level', String(level))
+        if (wrap.getAttribute('data-pct') !== String(pct)) wrap.setAttribute('data-pct', String(pct))
+      }
+      var tip = level ? ('推理强度：' + raw + '（' + level + '/3）· 点击切换模型/等级') : '点击选择模型'
       if (badge.getAttribute('title') !== tip) badge.setAttribute('title', tip)
     }
     function decorate() {
