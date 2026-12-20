@@ -6,8 +6,9 @@
 
 1. **模型触发器：只显示 DeepSeek 小鲸鱼，颜色按推理强度进度填充**
    - 原样保留触发器按钮与点击行为：点击「小鲸鱼」仍打开原有 `[data-model-menu]` 下拉（模型 / 推理等级 / 智能体团队协作），选项与模型切换逻辑不变。
-   - 隐藏触发器内原文字/图标/chevron，注入 `span.dsh-cmt-model`：22×16 小鲸鱼 SVG 叠两层——底层为灰色（`#ADB2B8`）鲸鱼，上层为品牌蓝（`#4D6BFE`）鲸鱼并用 `clip-path: inset(上 0 0 0)` 按进度**从下往上**填充（液位/电量式）；不再显示 L/H/M 字母。
+   - 隐藏触发器内原文字/图标/chevron，注入 `span.dsh-cmt-model`：22×16 小鲸鱼 SVG 叠两层——底层为灰色（`#ADB2B8`，`opacity: .38`，更淡）鲸鱼，上层为品牌蓝（`#4D6BFE`）鲸鱼并用 `clip-path: inset(上 0 0 0)` 按进度**从下往上**填充（液位/电量式）；不再显示 L/H/M 字母。
    - 进度映射（三档）：`Low → 1/3`（33.33%）、`High → 2/3`（66.67%）、`Max → 3/3`（100%）；取不到推理等级时只显示灰色鲸鱼。切换强度后填充比例即时变化（带 0.18s 过渡）。
+   - **蓝色鱼身内带波浪水纹**：蓝色层不是纯色块，内部叠了一条半透明波浪带 + 两条细波纹，用 `<clipPath>` 裁进鲸鱼轮廓（只在鱼身内部可见，不会溢到灰底或外面）；波浪带 2.1s 正向、波纹 3.4s 反向循环滚动，水位越高水纹越多；`prefers-reduced-motion` 下自动静止。
    - 通过 MutationObserver + `requestAnimationFrame` 节流跟随 React 重渲染更新进度，切换强度后即时反映。
 2. **隐藏权限下拉**
    - `[data-composer-card] [data-slot="conversation.input.permission"] { display: none !important }`。

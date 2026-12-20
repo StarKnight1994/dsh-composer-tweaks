@@ -1,7 +1,7 @@
 {
   "name": "dsh-composer-tweaks",
-  "version": "0.2.0",
-  "description": "会话输入框精简：模型切换只显示 DeepSeek 鲸鱼图标，颜色按推理等级 1/3、2/3、3/3 进度填充（未填部分灰色；点击仍打开原下拉）；隐藏权限下拉（默认完全权限）。纯客户端 DOM/CSS 装饰。",
+  "version": "0.2.1",
+  "description": "会话输入框精简：模型切换只显示 DeepSeek 鲸鱼图标，颜色按推理等级 1/3、2/3、3/3 从下往上进度填充（未填部分灰色底更淡，蓝色填充内有流动波浪水纹；点击仍打开原下拉）；隐藏权限下拉（默认完全权限）。纯客户端 DOM/CSS 装饰。",
   "type": "module",
   "main": "index.js",
   "exports": {
